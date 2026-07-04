@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Orders{% endblock %}
+{% block page_title %}Orders{% endblock %}
+{% block breadcrumb %}All orders{% endblock %}
+{% block header_actions %}<a href="{% url 'orders:pos' %}" class="bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition">New Order</a>{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+  <div class="flex items-center gap-3 p-4 border-b border-slate-100">
+    {% for status, label in status_choices %}
+    <a href="?status={{ status }}" class="text-xs px-3 py-1.5 rounded-full font-medium transition {% if status_filter == status %}bg-brand-500 text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">{{ label }}</a>
+    {% endfor %}
+    <a href="?" class="text-xs px-3 py-1.5 rounded-full font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition {% if not status_filter %}bg-slate-800 text-white{% endif %}">All</a>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="border-b border-slate-100 bg-slate-50">
+        <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Order #</th>
+        <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Type</th>
+        <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Table</th>
+        <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Customer</th>
+        <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Status</th>
+        <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Payment</th>
+        <th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Total</th>
+        <th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Time</th>
+        <th class="px-5 py-3"></th>
+      </tr></thead>
+      <tbody>
+      {% for order in orders %}
+      <tr class="border-b border-slate-50 hover:bg-slate-50">
+        <td class="px-5 py-3 font-mono text-xs"><a href="{% url 'orders:detail' order.pk %}" class="text-brand-600 hover:underline font-medium">{{ order.order_number }}</a></td>
+        <td class="px-5 py-3 text-slate-600">{{ order.get_order_type_display }}</td>
+        <td class="px-5 py-3 text-slate-600">{{ order.table|default:"—" }}</td>
+        <td class="px-5 py-3 text-slate-600">{{ order.customer|default:"Walk-in" }}</td>
+        <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium badge-{{ order.status|lower }}">{{ order.get_status_display }}</span></td>
+        <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium badge-{{ order.payment_status|lower }}">{{ order.get_payment_status_display }}</span></td>
+        <td class="px-5 py-3 text-right font-medium text-slate-700">${{ order.total|floatformat:2 }}</td>
+        <td class="px-5 py-3 text-right text-xs text-slate-400">{{ order.created_at|timesince }} ago</td>
+        <td class="px-5 py-3 text-right">
+          <a href="{% url 'orders:detail' order.pk %}" class="text-xs text-brand-600 hover:underline">View</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9" class="px-5 py-10 text-center text-sm text-slate-400">No orders found</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

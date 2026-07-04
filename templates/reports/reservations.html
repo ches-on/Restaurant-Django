@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Reservation Report{% endblock %}
+{% block page_title %}Reservation Report{% endblock %}
+{% block breadcrumb %}Booking analytics this month{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+  {% for item in by_status %}
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 text-center">
+    <p class="text-2xl font-bold text-slate-800">{{ item.count }}</p>
+    <p class="text-xs text-slate-400 mt-1">{{ item.status }}</p>
+  </div>
+  {% endfor %}
+</div>
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead><tr class="border-b border-slate-100 bg-slate-50">
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Customer</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Date</th>
+      <th class="text-center px-5 py-3 text-xs text-slate-500 font-medium">Guests</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Branch</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Status</th>
+    </tr></thead>
+    <tbody>
+    {% for res in reservations %}
+    <tr class="border-b border-slate-50">
+      <td class="px-5 py-3 font-medium text-slate-700">{{ res.customer }}</td>
+      <td class="px-5 py-3 text-slate-600">{{ res.date|date:"M d" }} at {{ res.time|time:"g:i A" }}</td>
+      <td class="px-5 py-3 text-center text-slate-600">{{ res.guests }}</td>
+      <td class="px-5 py-3 text-slate-500">{{ res.branch.name }}</td>
+      <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium badge-{{ res.status|lower }}">{{ res.get_status_display }}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Kitchen Tickets{% endblock %}
+{% block page_title %}Kitchen Tickets{% endblock %}
+{% block breadcrumb %}Recent ticket history{% endblock %}
+{% block header_actions %}<a href="{% url 'kitchen:kds' %}" class="bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition">Live KDS View</a>{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead><tr class="border-b border-slate-100 bg-slate-50">
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Order</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Station</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Status</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Priority</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Created</th>
+    </tr></thead>
+    <tbody>
+    {% for ticket in tickets %}
+    <tr class="border-b border-slate-50">
+      <td class="px-5 py-3 font-mono text-xs"><a href="{% url 'orders:detail' ticket.order.pk %}" class="text-brand-600 hover:underline">{{ ticket.order.order_number }}</a></td>
+      <td class="px-5 py-3 text-slate-600">{{ ticket.get_station_display }}</td>
+      <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium badge-{{ ticket.status|lower }}">{{ ticket.get_status_display }}</span></td>
+      <td class="px-5 py-3 text-slate-500">{{ ticket.get_priority_display }}</td>
+      <td class="px-5 py-3 text-xs text-slate-400">{{ ticket.created_at|timesince }} ago</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="px-5 py-10 text-center text-sm text-slate-400">No tickets</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

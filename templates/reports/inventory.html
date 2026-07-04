@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Inventory Report{% endblock %}
+{% block page_title %}Inventory Report{% endblock %}
+{% block breadcrumb %}Stock levels &amp; valuation{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-2 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 text-center">
+    <p class="text-3xl font-bold text-slate-800">${{ total_value|floatformat:2 }}</p>
+    <p class="text-xs text-slate-400 mt-1">Total Inventory Value</p>
+  </div>
+  <div class="bg-white rounded-xl border border-red-200 shadow-sm p-5 text-center {% if low_stock %}bg-red-50{% endif %}">
+    <p class="text-3xl font-bold {% if low_stock %}text-red-600{% else %}text-slate-800{% endif %}">{{ low_stock|length }}</p>
+    <p class="text-xs text-slate-400 mt-1">Items Below Reorder Level</p>
+  </div>
+</div>
+
+{% if low_stock %}
+<div class="bg-white rounded-xl border border-red-200 shadow-sm mb-6">
+  <div class="px-5 py-4 border-b border-red-100 bg-red-50"><h3 class="text-sm font-semibold text-red-700">Low Stock Alert</h3></div>
+  <table class="w-full text-sm">
+    <thead><tr class="border-b border-slate-50"><th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Item</th><th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Current</th><th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Reorder Level</th></tr></thead>
+    <tbody>{% for item in low_stock %}<tr class="border-b border-slate-50"><td class="px-5 py-3 font-medium text-slate-700">{{ item.name }}</td><td class="px-5 py-3 text-right text-red-600 font-bold">{{ item.quantity }} {{ item.get_unit_display }}</td><td class="px-5 py-3 text-right text-slate-500">{{ item.reorder_level }} {{ item.get_unit_display }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+  <div class="px-5 py-4 border-b border-slate-100"><h3 class="text-sm font-semibold text-slate-700">All Inventory Items</h3></div>
+  <table class="w-full text-sm">
+    <thead><tr class="border-b border-slate-50 bg-slate-50"><th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Item</th><th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">SKU</th><th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Qty</th><th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Cost/Unit</th><th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Value</th></tr></thead>
+    <tbody>{% for item in items %}<tr class="border-b border-slate-50"><td class="px-5 py-3 font-medium text-slate-700">{{ item.name }}</td><td class="px-5 py-3 font-mono text-xs text-slate-500">{{ item.sku }}</td><td class="px-5 py-3 text-right {% if item.is_low_stock %}text-red-600 font-bold{% else %}text-slate-700{% endif %}">{{ item.quantity }} {{ item.get_unit_display }}</td><td class="px-5 py-3 text-right text-slate-600">${{ item.cost_price }}</td><td class="px-5 py-3 text-right font-medium text-slate-700">${{ item.quantity|floatformat:0 }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Tables{% endblock %}
+{% block page_title %}Table Management{% endblock %}
+{% block breadcrumb %}Floor layout &amp; status{% endblock %}
+{% block header_actions %}<a href="{% url 'tables:create' %}" class="bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition">Add Table</a>{% endblock %}
+
+{% block content %}
+{% if floors %}
+  {% for floor in floors %}
+  <div class="mb-8">
+    <h3 class="text-sm font-semibold text-slate-600 mb-3 uppercase tracking-wider">Floor {{ floor }}</h3>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+      {% for table in tables %}
+      {% if table.floor == floor %}
+      <div class="bg-white rounded-xl border-2 shadow-sm p-4 text-center
+        {% if table.status == 'AVAILABLE' %}border-green-300
+        {% elif table.status == 'OCCUPIED' %}border-red-300
+        {% elif table.status == 'RESERVED' %}border-yellow-300
+        {% elif table.status == 'CLEANING' %}border-blue-300{% endif %}">
+        <div class="text-2xl font-bold text-slate-700 mb-1">{{ table.number }}</div>
+        <div class="text-xs text-slate-400 mb-2">{{ table.capacity }} seats</div>
+        <span class="text-xs font-medium px-2 py-0.5 rounded-full
+          {% if table.status == 'AVAILABLE' %}bg-green-100 text-green-700
+          {% elif table.status == 'OCCUPIED' %}bg-red-100 text-red-700
+          {% elif table.status == 'RESERVED' %}bg-yellow-100 text-yellow-700
+          {% elif table.status == 'CLEANING' %}bg-blue-100 text-blue-700{% endif %}">
+          {{ table.get_status_display }}
+        </span>
+        <div class="flex gap-1 mt-3 justify-center">
+          <a href="{% url 'tables:edit' table.pk %}" class="text-xs text-slate-400 hover:text-slate-600">Edit</a>
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead><tr class="border-b border-slate-100 bg-slate-50">
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Number</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Branch</th>
+      <th class="text-center px-5 py-3 text-xs text-slate-500 font-medium">Capacity</th>
+      <th class="text-center px-5 py-3 text-xs text-slate-500 font-medium">Floor</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Status</th>
+      <th class="px-5 py-3"></th>
+    </tr></thead>
+    <tbody>
+    {% for table in tables %}
+    <tr class="border-b border-slate-50">
+      <td class="px-5 py-3 font-bold text-slate-700">{{ table.number }}</td>
+      <td class="px-5 py-3 text-slate-600">{{ table.branch.name }}</td>
+      <td class="px-5 py-3 text-center text-slate-600">{{ table.capacity }}</td>
+      <td class="px-5 py-3 text-center text-slate-600">{{ table.floor }}</td>
+      <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium
+        {% if table.status == 'AVAILABLE' %}bg-green-100 text-green-700
+        {% elif table.status == 'OCCUPIED' %}bg-red-100 text-red-700
+        {% elif table.status == 'RESERVED' %}bg-yellow-100 text-yellow-700
+        {% elif table.status == 'CLEANING' %}bg-blue-100 text-blue-700{% endif %}">{{ table.get_status_display }}</span></td>
+      <td class="px-5 py-3 text-right"><a href="{% url 'tables:edit' table.pk %}" class="text-xs text-brand-600 hover:underline">Edit</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="px-5 py-10 text-center text-sm text-slate-400">No tables yet. <a href="{% url 'tables:create' %}" class="text-brand-500 hover:underline">Add one</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

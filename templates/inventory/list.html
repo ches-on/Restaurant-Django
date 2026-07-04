@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Inventory{% endblock %}
+{% block page_title %}Inventory{% endblock %}
+{% block breadcrumb %}Stock management{% endblock %}
+{% block header_actions %}<a href="{% url 'inventory:create' %}" class="bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition">Add Item</a>{% endblock %}
+
+{% block content %}
+{% if low_stock_count > 0 %}
+<div class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-5 py-3 mb-4 flex items-center gap-3 text-sm">
+  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+  <strong>{{ low_stock_count }} item{{ low_stock_count|pluralize }} below reorder level.</strong> Review and create purchase orders.
+</div>
+{% endif %}
+
+<form method="get" class="mb-4">
+  <input name="q" value="{{ q }}" placeholder="Search items or SKU..." class="w-full max-w-sm px-4 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+</form>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead><tr class="border-b border-slate-100 bg-slate-50">
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">SKU</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Name</th>
+      <th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Quantity</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Unit</th>
+      <th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Reorder Level</th>
+      <th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Cost Price</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Expiry</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Status</th>
+      <th class="px-5 py-3"></th>
+    </tr></thead>
+    <tbody>
+    {% for item in items %}
+    <tr class="border-b border-slate-50 hover:bg-slate-50 {% if item.is_low_stock %}bg-red-50{% endif %}">
+      <td class="px-5 py-3 font-mono text-xs text-slate-600">{{ item.sku }}</td>
+      <td class="px-5 py-3 font-medium text-slate-700">{{ item.name }}</td>
+      <td class="px-5 py-3 text-right {% if item.is_low_stock %}text-red-600 font-bold{% else %}text-slate-700{% endif %}">{{ item.quantity }}</td>
+      <td class="px-5 py-3 text-slate-600">{{ item.get_unit_display }}</td>
+      <td class="px-5 py-3 text-right text-slate-500">{{ item.reorder_level }}</td>
+      <td class="px-5 py-3 text-right text-slate-700">${{ item.cost_price|floatformat:2 }}</td>
+      <td class="px-5 py-3 text-slate-600 text-xs">{{ item.expiry_date|default:"—" }}</td>
+      <td class="px-5 py-3">
+        {% if item.is_low_stock %}<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">Low Stock</span>
+        {% else %}<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">OK</span>{% endif %}
+      </td>
+      <td class="px-5 py-3 text-right flex gap-2 justify-end">
+        <a href="{% url 'inventory:transaction' item.pk %}" class="text-xs text-brand-600 hover:underline">Record</a>
+        <a href="{% url 'inventory:history' item.pk %}" class="text-xs text-slate-500 hover:underline">History</a>
+        <a href="{% url 'inventory:edit' item.pk %}" class="text-xs text-slate-500 hover:underline">Edit</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="9" class="px-5 py-10 text-center text-sm text-slate-400">No items found</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

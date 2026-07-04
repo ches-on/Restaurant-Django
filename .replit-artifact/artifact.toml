@@ -1,0 +1,21 @@
+kind = "web"
+previewPath = "/"
+title = "Restaurant Management System"
+version = "1.0.0"
+id = "artifacts/rms"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 5000
+
+[services.development]
+run = "sh -c 'cd /home/runner/workspace/artifacts/rms && python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:$PORT'"
+
+[services.env]
+PORT = "5000"

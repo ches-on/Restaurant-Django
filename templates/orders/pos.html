@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block title %}POS{% endblock %}
+{% block page_title %}Point of Sale{% endblock %}
+{% block breadcrumb %}Create new order{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'orders:list' %}" class="text-sm text-slate-600 hover:text-slate-800 font-medium">View Orders</a>
+{% endblock %}
+
+{% block content %}
+<div class="flex gap-6 h-[calc(100vh-160px)]" x-data="posSystem()">
+  <!-- Menu Panel -->
+  <div class="flex-1 flex flex-col bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <!-- Category tabs -->
+    <div class="flex gap-2 p-4 border-b border-slate-100 overflow-x-auto flex-shrink-0">
+      <button @click="activeCategory = null" :class="!activeCategory ? 'bg-brand-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="px-4 py-1.5 rounded-full text-sm font-medium transition whitespace-nowrap">All</button>
+      {% for cat in categories %}
+      <button @click="activeCategory = '{{ cat.name }}'" :class="activeCategory === '{{ cat.name }}' ? 'bg-brand-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="px-4 py-1.5 rounded-full text-sm font-medium transition whitespace-nowrap">{{ cat.name }}</button>
+      {% endfor %}
+    </div>
+
+    <!-- Menu items -->
+    <div class="flex-1 overflow-y-auto p-4">
+      <div class="grid grid-cols-2 xl:grid-cols-3 gap-3">
+        {% for cat in categories %}
+        {% for item in cat.items.all %}
+        {% if item.is_active and item.is_available %}
+        <button @click="addItem({{ item.pk }}, '{{ item.name|escapejs }}', {{ item.price }})"
+                x-show="!activeCategory || activeCategory === '{{ cat.name }}'"
+                class="text-left p-3 rounded-lg border border-slate-200 hover:border-brand-300 hover:bg-brand-50 transition group">
+          <div class="w-full h-24 bg-slate-100 rounded-md mb-2 flex items-center justify-center">
+            {% if item.image %}
+            <img src="{{ item.image.url }}" alt="{{ item.name }}" class="w-full h-full object-cover rounded-md" />
+            {% else %}
+            <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h8m-8 6h16"/></svg>
+            {% endif %}
+          </div>
+          <p class="text-sm font-medium text-slate-700 group-hover:text-brand-700 leading-tight">{{ item.name }}</p>
+          <p class="text-xs text-slate-400 mt-0.5">{{ cat.name }}</p>
+          <p class="text-sm font-bold text-brand-600 mt-1">${{ item.price }}</p>
+        </button>
+        {% endif %}
+        {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Panel -->
+  <div class="w-80 flex flex-col bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex-shrink-0">
+    <div class="p-4 border-b border-slate-100">
+      <h3 class="font-semibold text-slate-700 mb-3">Current Order</h3>
+      <div class="flex gap-2 mb-3">
+        <select x-model="orderType" class="flex-1 text-xs border border-slate-200 rounded-lg px-2 py-1.5 text-slate-600">
+          <option value="DINE_IN">Dine-In</option>
+          <option value="TAKEAWAY">Takeaway</option>
+          <option value="DELIVERY">Delivery</option>
+          <option value="QR">QR Order</option>
+        </select>
+        <select x-model="tableId" class="flex-1 text-xs border border-slate-200 rounded-lg px-2 py-1.5 text-slate-600">
+          <option value="">No Table</option>
+          {% for table in tables %}
+          <option value="{{ table.pk }}">Table {{ table.number }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Order items -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-2">
+      <template x-if="items.length === 0">
+        <div class="text-center py-8 text-slate-400">
+          <svg class="w-10 h-10 mx-auto mb-2 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <p class="text-sm">Add items to start</p>
+        </div>
+      </template>
+      <template x-for="item in items" :key="item.id">
+        <div class="flex items-center gap-2 py-2 border-b border-slate-50">
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-slate-700 truncate" x-text="item.name"></p>
+            <p class="text-xs text-slate-400" x-text="'$' + (item.price * item.qty).toFixed(2)"></p>
+          </div>
+          <div class="flex items-center gap-1">
+            <button @click="updateQty(item.id, -1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm font-bold text-slate-600">-</button>
+            <span class="text-sm font-medium w-6 text-center" x-text="item.qty"></span>
+            <button @click="updateQty(item.id, 1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm font-bold text-slate-600">+</button>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Totals and checkout -->
+    <div class="p-4 border-t border-slate-100">
+      <div class="space-y-1 mb-3 text-sm">
+        <div class="flex justify-between text-slate-600"><span>Subtotal</span><span x-text="'$' + subtotal().toFixed(2)"></span></div>
+        <div class="flex justify-between text-slate-600"><span>Tax (10%)</span><span x-text="'$' + tax().toFixed(2)"></span></div>
+        <div class="flex justify-between font-bold text-slate-800 pt-1 border-t border-slate-100"><span>Total</span><span x-text="'$' + total().toFixed(2)"></span></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button @click="clearOrder()" class="py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 transition">Clear</button>
+        <button @click="placeOrder()" :disabled="items.length === 0"
+                class="py-2 rounded-lg bg-brand-500 hover:bg-brand-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold transition">
+          Place Order
+        </button>
+      </div>
+      <div x-show="message" class="mt-2 text-xs text-center" :class="success ? 'text-green-600' : 'text-red-600'" x-text="message"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function posSystem() {
+  return {
+    items: [], activeCategory: null, orderType: 'DINE_IN', tableId: '',
+    message: '', success: false,
+    addItem(id, name, price) {
+      const existing = this.items.find(i => i.id === id);
+      if (existing) { existing.qty++; }
+      else { this.items.push({ id, name, price: parseFloat(price), qty: 1 }); }
+    },
+    updateQty(id, delta) {
+      const item = this.items.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) this.items = this.items.filter(i => i.id !== id);
+    },
+    clearOrder() { this.items = []; this.message = ''; },
+    subtotal() { return this.items.reduce((s, i) => s + i.price * i.qty, 0); },
+    tax() { return this.subtotal() * 0.1; },
+    total() { return this.subtotal() + this.tax(); },
+    async placeOrder() {
+      if (this.items.length === 0) return;
+      const payload = {
+        order_type: this.orderType,
+        table_id: this.tableId || null,
+        items: this.items.map(i => ({ menu_item_id: i.id, quantity: i.qty }))
+      };
+      const resp = await fetch('/orders/create/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json();
+      if (data.success) {
+        this.success = true;
+        this.message = `Order ${data.order_number} placed!`;
+        this.items = [];
+        setTimeout(() => window.location.href = '/orders/' + data.order_id + '/', 1200);
+      } else {
+        this.success = false;
+        this.message = 'Error placing order. Try again.';
+      }
+    }
+  }
+}
+</script>
+{% endblock %}

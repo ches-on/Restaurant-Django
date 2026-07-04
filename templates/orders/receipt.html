@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>Receipt {{ order.order_number }}</title>
+<style>
+  body { font-family: 'Courier New', monospace; max-width: 300px; margin: 0 auto; padding: 20px; font-size: 12px; }
+  .center { text-align: center; }
+  .divider { border-top: 1px dashed #000; margin: 8px 0; }
+  .row { display: flex; justify-content: space-between; }
+  .total { font-weight: bold; font-size: 14px; }
+  @media print { button { display: none; } }
+</style>
+</head>
+<body>
+<div class="center">
+  <h2>RESTAURANT</h2>
+  <p>{{ order.branch.name }}<br>{{ order.branch.address }}<br>{{ order.branch.phone }}</p>
+</div>
+<div class="divider"></div>
+<p><strong>Order:</strong> {{ order.order_number }}</p>
+<p><strong>Date:</strong> {{ order.created_at|date:"M d, Y H:i" }}</p>
+<p><strong>Type:</strong> {{ order.get_order_type_display }}</p>
+{% if order.table %}<p><strong>Table:</strong> {{ order.table.number }}</p>{% endif %}
+{% if order.customer %}<p><strong>Customer:</strong> {{ order.customer }}</p>{% endif %}
+<div class="divider"></div>
+{% for item in items %}
+<div class="row">
+  <span>{{ item.quantity }}x {{ item.menu_item.name }}</span>
+  <span>${{ item.subtotal|floatformat:2 }}</span>
+</div>
+{% endfor %}
+<div class="divider"></div>
+<div class="row"><span>Subtotal</span><span>${{ order.subtotal|floatformat:2 }}</span></div>
+<div class="row"><span>Tax ({{ order.tax_rate }}%)</span><span>${{ order.tax|floatformat:2 }}</span></div>
+{% if order.discount %}<div class="row"><span>Discount</span><span>-${{ order.discount|floatformat:2 }}</span></div>{% endif %}
+<div class="divider"></div>
+<div class="row total"><span>TOTAL</span><span>${{ order.total|floatformat:2 }}</span></div>
+<div class="row"><span>Payment</span><span>{{ order.get_payment_method_display }}</span></div>
+<div class="divider"></div>
+<div class="center"><p>Thank you for dining with us!</p></div>
+<br><br>
+<button onclick="window.print()" style="width:100%;padding:8px;background:#000;color:#fff;border:none;cursor:pointer;">Print Receipt</button>
+<a href="/orders/" style="display:block;text-align:center;margin-top:8px;font-size:11px;">Back to Orders</a>
+</body>
+</html>

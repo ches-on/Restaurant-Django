@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Reservations{% endblock %}
+{% block page_title %}Reservations{% endblock %}
+{% block breadcrumb %}Booking management{% endblock %}
+{% block header_actions %}
+<a href="{% url 'reservations:today' %}" class="text-sm font-medium text-slate-600 hover:text-slate-800 border border-slate-200 px-3 py-1.5 rounded-lg">Today</a>
+<a href="{% url 'reservations:create' %}" class="bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition">New Reservation</a>
+{% endblock %}
+
+{% block content %}
+<div class="flex gap-2 mb-4 flex-wrap">
+  {% for status, label in status_choices %}
+  <a href="?status={{ status }}" class="text-xs px-3 py-1.5 rounded-full font-medium {% if status_filter == status %}bg-brand-500 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-50{% endif %} transition">{{ label }}</a>
+  {% endfor %}
+  <a href="?" class="text-xs px-3 py-1.5 rounded-full font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition">All</a>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead><tr class="border-b border-slate-100 bg-slate-50">
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Customer</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Date &amp; Time</th>
+      <th class="text-center px-5 py-3 text-xs text-slate-500 font-medium">Guests</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Table</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Branch</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Status</th>
+      <th class="px-5 py-3"></th>
+    </tr></thead>
+    <tbody>
+    {% for res in reservations %}
+    <tr class="border-b border-slate-50 hover:bg-slate-50">
+      <td class="px-5 py-3 font-medium text-slate-700">{{ res.customer }}</td>
+      <td class="px-5 py-3 text-slate-600">{{ res.date|date:"M d, Y" }} at {{ res.time|time:"g:i A" }}</td>
+      <td class="px-5 py-3 text-center text-slate-600">{{ res.guests }}</td>
+      <td class="px-5 py-3 text-slate-600">{{ res.table|default:"TBD" }}</td>
+      <td class="px-5 py-3 text-slate-600">{{ res.branch.name }}</td>
+      <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium badge-{{ res.status|lower }}">{{ res.get_status_display }}</span></td>
+      <td class="px-5 py-3 flex gap-2 justify-end">
+        <a href="{% url 'reservations:edit' res.pk %}" class="text-xs text-brand-600 hover:underline">Edit</a>
+        {% if res.status not in 'CANCELLED,COMPLETED' %}
+        <form method="post" action="{% url 'reservations:cancel' res.pk %}" onsubmit="return confirm('Cancel this reservation?')">
+          {% csrf_token %}<button class="text-xs text-red-500 hover:underline">Cancel</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" class="px-5 py-10 text-center text-sm text-slate-400">No reservations found</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

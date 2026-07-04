@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Employees{% endblock %}
+{% block page_title %}Employees{% endblock %}
+{% block breadcrumb %}Staff management{% endblock %}
+{% block header_actions %}
+<a href="{% url 'employees:schedule' %}" class="text-sm font-medium text-slate-600 hover:text-slate-800 border border-slate-200 px-3 py-1.5 rounded-lg">Schedule</a>
+<a href="{% url 'employees:attendance' %}" class="text-sm font-medium text-slate-600 hover:text-slate-800 border border-slate-200 px-3 py-1.5 rounded-lg">Attendance</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+  {% for employee in employees %}
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 hover:border-brand-300 transition">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-10 h-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 font-bold flex-shrink-0">
+        {{ employee.user.get_full_name|first|default:employee.user.username|first|upper }}
+      </div>
+      <div class="min-w-0">
+        <p class="font-semibold text-slate-700 truncate">{{ employee.user.get_full_name|default:employee.user.username }}</p>
+        <p class="text-xs text-slate-400">{{ employee.user.get_role_display }}</p>
+      </div>
+    </div>
+    <dl class="space-y-1 text-xs">
+      {% if employee.department %}<div class="flex justify-between"><dt class="text-slate-400">Dept</dt><dd class="text-slate-600">{{ employee.department }}</dd></div>{% endif %}
+      {% if employee.user.branch %}<div class="flex justify-between"><dt class="text-slate-400">Branch</dt><dd class="text-slate-600">{{ employee.user.branch.name }}</dd></div>{% endif %}
+      <div class="flex justify-between"><dt class="text-slate-400">Salary</dt><dd class="text-slate-600 font-medium">${{ employee.salary|floatformat:0 }}/mo</dd></div>
+    </dl>
+    <div class="flex gap-2 mt-3">
+      <a href="{% url 'employees:detail' employee.pk %}" class="flex-1 text-center text-xs bg-brand-50 hover:bg-brand-100 text-brand-700 font-medium py-1.5 rounded-lg transition">View</a>
+      <a href="{% url 'employees:leave_request' %}" class="flex-1 text-center text-xs border border-slate-200 hover:bg-slate-50 text-slate-600 font-medium py-1.5 rounded-lg transition">Leave</a>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-span-full text-center py-16 text-slate-400">
+    <p class="text-lg font-medium mb-1">No employees yet</p>
+    <p class="text-sm">Add users with employee profiles to see them here</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Kitchen Display{% endblock %}
+{% block page_title %}Kitchen Display System{% endblock %}
+{% block breadcrumb %}Live order queue{% endblock %}
+
+{% block header_actions %}
+{% for station, label in stations %}
+<a href="?station={{ station }}" class="text-xs px-3 py-1.5 rounded-full font-medium {% if current_station == station %}bg-brand-500 text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %} transition">{{ label }}</a>
+{% endfor %}
+<a href="?" class="text-xs px-3 py-1.5 rounded-full font-medium {% if not current_station %}bg-slate-800 text-white{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %} transition">All</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+  {% for ticket in tickets %}
+  <div class="bg-white rounded-xl border-2 shadow-sm overflow-hidden
+    {% if ticket.status == 'PENDING' %}border-yellow-400
+    {% elif ticket.status == 'ACCEPTED' %}border-blue-400
+    {% elif ticket.status == 'PREPARING' %}border-orange-400
+    {% elif ticket.status == 'READY' %}border-green-400
+    {% endif %}" id="ticket-{{ ticket.pk }}">
+    <div class="px-4 py-3 flex items-center justify-between
+      {% if ticket.status == 'PENDING' %}bg-yellow-50
+      {% elif ticket.status == 'ACCEPTED' %}bg-blue-50
+      {% elif ticket.status == 'PREPARING' %}bg-orange-50
+      {% elif ticket.status == 'READY' %}bg-green-50{% endif %}">
+      <div>
+        <p class="font-bold text-slate-800 text-sm">{{ ticket.order.order_number }}</p>
+        <p class="text-xs text-slate-500">{{ ticket.get_station_display }} | {{ ticket.order.get_order_type_display }}</p>
+      </div>
+      <div class="text-right">
+        <span class="text-xs font-bold px-2 py-0.5 rounded-full
+          {% if ticket.priority == 4 %}bg-red-100 text-red-700
+          {% elif ticket.priority == 3 %}bg-orange-100 text-orange-700
+          {% else %}bg-slate-100 text-slate-600{% endif %}">
+          {% if ticket.priority == 4 %}URGENT{% elif ticket.priority == 3 %}HIGH{% else %}Normal{% endif %}
+        </span>
+        <p class="text-xs text-slate-400 mt-1">{{ ticket.elapsed_minutes }}m elapsed</p>
+      </div>
+    </div>
+
+    <div class="px-4 py-3">
+      {% if ticket.order_item %}
+      <div class="font-medium text-slate-700 text-sm">{{ ticket.order_item.quantity }}x {{ ticket.order_item.menu_item.name }}</div>
+      {% if ticket.order_item.notes %}<p class="text-xs text-slate-500 mt-0.5">{{ ticket.order_item.notes }}</p>{% endif %}
+      {% else %}
+      {% for item in ticket.order.items.all %}
+      <div class="text-sm text-slate-700">{{ item.quantity }}x {{ item.menu_item.name }}</div>
+      {% endfor %}
+      {% endif %}
+
+      {% if ticket.notes %}
+      <p class="text-xs text-orange-600 mt-2 bg-orange-50 px-2 py-1 rounded">Note: {{ ticket.notes }}</p>
+      {% endif %}
+    </div>
+
+    <div class="px-4 pb-4 flex gap-2">
+      {% if ticket.status == 'PENDING' %}
+      <form method="post" action="{% url 'kitchen:update_ticket' ticket.pk %}" class="flex-1">
+        {% csrf_token %}<input type="hidden" name="action" value="accept">
+        <button type="submit" class="w-full py-2 bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold rounded-lg transition">Accept</button>
+      </form>
+      {% elif ticket.status == 'ACCEPTED' %}
+      <form method="post" action="{% url 'kitchen:update_ticket' ticket.pk %}" class="flex-1">
+        {% csrf_token %}<input type="hidden" name="action" value="ready">
+        <button type="submit" class="w-full py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold rounded-lg transition">Mark Ready</button>
+      </form>
+      {% elif ticket.status == 'READY' %}
+      <form method="post" action="{% url 'kitchen:update_ticket' ticket.pk %}" class="flex-1">
+        {% csrf_token %}<input type="hidden" name="action" value="serve">
+        <button type="submit" class="w-full py-2 bg-slate-500 hover:bg-slate-600 text-white text-xs font-semibold rounded-lg transition">Served</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-span-full text-center py-20 text-slate-400">
+    <svg class="w-16 h-16 mx-auto mb-3 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+    <p class="text-lg font-medium">All clear!</p>
+    <p class="text-sm mt-1">No active kitchen tickets</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Transaction History{% endblock %}
+{% block page_title %}{{ item.name }} — History{% endblock %}
+{% block breadcrumb %}<a href="{% url 'inventory:list' %}" class="text-brand-600">Inventory</a> / {{ item.name }}{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead><tr class="border-b border-slate-100 bg-slate-50">
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Type</th>
+      <th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Quantity</th>
+      <th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Unit Cost</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Notes</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">By</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Date</th>
+    </tr></thead>
+    <tbody>
+    {% for tx in transactions %}
+    <tr class="border-b border-slate-50">
+      <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium
+        {% if tx.transaction_type == 'IN' %}bg-green-100 text-green-700
+        {% elif tx.transaction_type in 'OUT,WASTE' %}bg-red-100 text-red-700
+        {% else %}bg-slate-100 text-slate-600{% endif %}">{{ tx.get_transaction_type_display }}</span></td>
+      <td class="px-5 py-3 text-right font-medium text-slate-700">{{ tx.quantity }}</td>
+      <td class="px-5 py-3 text-right text-slate-500">${{ tx.unit_cost }}</td>
+      <td class="px-5 py-3 text-slate-500 text-xs">{{ tx.notes|default:"—" }}</td>
+      <td class="px-5 py-3 text-slate-600 text-xs">{{ tx.created_by|default:"—" }}</td>
+      <td class="px-5 py-3 text-slate-400 text-xs">{{ tx.created_at|date:"M d, Y H:i" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="px-5 py-10 text-center text-sm text-slate-400">No transactions yet</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

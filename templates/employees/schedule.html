@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Schedule{% endblock %}
+{% block page_title %}Staff Schedule{% endblock %}
+{% block breadcrumb %}Upcoming shifts{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead><tr class="border-b border-slate-100 bg-slate-50">
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Employee</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Date</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Time</th>
+      <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Branch</th>
+    </tr></thead>
+    <tbody>
+    {% for shift in shifts %}
+    <tr class="border-b border-slate-50">
+      <td class="px-5 py-3 font-medium text-slate-700">{{ shift.employee.user.get_full_name|default:shift.employee.user.username }}</td>
+      <td class="px-5 py-3 text-slate-600">{{ shift.date|date:"M d, Y" }}</td>
+      <td class="px-5 py-3 text-slate-600">{{ shift.start_time|time:"g:i A" }} — {{ shift.end_time|time:"g:i A" }}</td>
+      <td class="px-5 py-3 text-slate-500">{{ shift.branch.name }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="px-5 py-10 text-center text-sm text-slate-400">No upcoming shifts scheduled</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

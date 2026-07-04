@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Overview &amp; Analytics{% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Today's Revenue</span>
+      <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+        <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+    </div>
+    <p class="text-2xl font-bold text-slate-800">${{ daily_revenue|floatformat:2 }}</p>
+    <p class="text-xs text-slate-400 mt-1">Today</p>
+  </div>
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Weekly Revenue</span>
+      <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      </div>
+    </div>
+    <p class="text-2xl font-bold text-slate-800">${{ weekly_revenue|floatformat:2 }}</p>
+    <p class="text-xs text-slate-400 mt-1">This week</p>
+  </div>
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Monthly Revenue</span>
+      <div class="w-8 h-8 bg-brand-100 rounded-lg flex items-center justify-center">
+        <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+      </div>
+    </div>
+    <p class="text-2xl font-bold text-slate-800">${{ monthly_revenue|floatformat:2 }}</p>
+    <p class="text-xs text-slate-400 mt-1">This month</p>
+  </div>
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-2">
+      <span class="text-xs font-medium text-slate-500 uppercase tracking-wide">Active Orders</span>
+      <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
+        <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+      </div>
+    </div>
+    <p class="text-2xl font-bold text-slate-800">{{ active_orders }}</p>
+    <p class="text-xs text-slate-400 mt-1">In progress</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm text-center">
+    <p class="text-3xl font-bold text-slate-800">{{ today_reservations }}</p>
+    <p class="text-xs text-slate-500 mt-1 font-medium">Reservations Today</p>
+  </div>
+  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm text-center {% if low_stock > 0 %}border-red-300 bg-red-50{% endif %}">
+    <p class="text-3xl font-bold {% if low_stock > 0 %}text-red-600{% else %}text-slate-800{% endif %}">{{ low_stock }}</p>
+    <p class="text-xs text-slate-500 mt-1 font-medium">Low Stock Alerts</p>
+  </div>
+  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm text-center">
+    <p class="text-3xl font-bold text-slate-800">{{ total_customers }}</p>
+    <p class="text-xs text-slate-500 mt-1 font-medium">Total Customers</p>
+  </div>
+  <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm text-center">
+    <p class="text-3xl font-bold text-slate-800">{{ total_employees }}</p>
+    <p class="text-xs text-slate-500 mt-1 font-medium">Active Staff</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+  <!-- Revenue Chart -->
+  <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+    <h3 class="text-sm font-semibold text-slate-700 mb-4">Revenue — Last 7 Days</h3>
+    <canvas id="revenueChart" height="200"></canvas>
+  </div>
+
+  <!-- Top Items -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+    <h3 class="text-sm font-semibold text-slate-700 mb-4">Top Menu Items (This Month)</h3>
+    <div class="space-y-3">
+      {% for item in top_items %}
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-bold text-slate-400 w-4">{{ forloop.counter }}</span>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium text-slate-700 truncate">{{ item.menu_item__name }}</p>
+          <div class="h-1.5 bg-slate-100 rounded-full mt-1">
+            <div class="h-1.5 bg-brand-500 rounded-full" style="width: {{ item.total_qty|default:0 }}%"></div>
+          </div>
+        </div>
+        <span class="text-xs text-slate-500 flex-shrink-0">{{ item.total_qty }} sold</span>
+      </div>
+      {% empty %}
+      <p class="text-sm text-slate-400 text-center py-4">No sales data yet</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+    <h3 class="text-sm font-semibold text-slate-700">Recent Orders</h3>
+    <a href="{% url 'orders:list' %}" class="text-xs text-brand-600 hover:text-brand-700 font-medium">View all</a>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="border-b border-slate-100">
+        <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Order #</th>
+        <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Type</th>
+        <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Customer</th>
+        <th class="text-left px-5 py-3 text-xs text-slate-500 font-medium">Status</th>
+        <th class="text-right px-5 py-3 text-xs text-slate-500 font-medium">Total</th>
+      </tr></thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr class="border-b border-slate-50 hover:bg-slate-50">
+          <td class="px-5 py-3 font-mono text-xs text-slate-700">
+            <a href="{% url 'orders:detail' order.pk %}" class="text-brand-600 hover:underline">{{ order.order_number }}</a>
+          </td>
+          <td class="px-5 py-3 text-slate-600">{{ order.get_order_type_display }}</td>
+          <td class="px-5 py-3 text-slate-600">{{ order.customer|default:"Walk-in" }}</td>
+          <td class="px-5 py-3">
+            <span class="px-2 py-0.5 rounded-full text-xs font-medium badge-{{ order.status|lower }}">{{ order.get_status_display }}</span>
+          </td>
+          <td class="px-5 py-3 text-right font-medium text-slate-700">${{ order.total|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="px-5 py-8 text-center text-sm text-slate-400">No orders yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const data = {{ revenue_chart|safe }};
+const ctx = document.getElementById('revenueChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: data.map(d => d.date),
+    datasets: [{
+      label: 'Revenue',
+      data: data.map(d => d.revenue),
+      backgroundColor: '#f97316',
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { callback: v => '$' + v.toLocaleString() }, grid: { color: '#f1f5f9' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+{% endblock %}

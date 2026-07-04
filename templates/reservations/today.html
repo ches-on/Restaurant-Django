@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Today's Reservations{% endblock %}
+{% block page_title %}Today's Reservations{% endblock %}
+{% block breadcrumb %}{{ today|date:"F j, Y" }}{% endblock %}
+{% block header_actions %}<a href="{% url 'reservations:create' %}" class="bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition">New Reservation</a>{% endblock %}
+
+{% block content %}
+<div class="space-y-3">
+  {% for res in reservations %}
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex items-center gap-4">
+    <div class="text-center w-16 flex-shrink-0">
+      <p class="text-lg font-bold text-slate-700">{{ res.time|time:"g:i" }}</p>
+      <p class="text-xs text-slate-400">{{ res.time|time:"A" }}</p>
+    </div>
+    <div class="flex-1">
+      <p class="font-semibold text-slate-700">{{ res.customer }}</p>
+      <p class="text-sm text-slate-400">{{ res.guests }} guests{% if res.table %} · Table {{ res.table.number }}{% endif %}{% if res.notes %} · {{ res.notes }}{% endif %}</p>
+    </div>
+    <span class="px-3 py-1 rounded-full text-xs font-medium badge-{{ res.status|lower }}">{{ res.get_status_display }}</span>
+    <a href="{% url 'reservations:edit' res.pk %}" class="text-xs text-brand-600 hover:underline">Edit</a>
+  </div>
+  {% empty %}
+  <div class="text-center py-16 text-slate-400">
+    <p class="text-lg font-medium">No reservations today</p>
+    <a href="{% url 'reservations:create' %}" class="text-brand-600 hover:underline text-sm mt-2 block">Create one</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
